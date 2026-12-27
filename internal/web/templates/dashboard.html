@@ -1,32 +1,39 @@
 {{define "content"}}
 {{with .Data}}
-<section class="today">
-<div>
-<h1>{{if not .HasExam}}Today{{else if gt .DaysLeft 0}}{{plural .DaysLeft "day" "days"}} to your exam{{else if eq .DaysLeft 0}}Your exam is today{{else}}Your exam date has passed{{end}}</h1>
-{{if .Empty}}<p>Start with one practice score or one mistake. Both take less than a minute.</p>
-{{else if .Queue.Left}}<p>{{plural .Queue.Due "card" "cards"}} due and {{.Queue.New}} new to learn.</p>
-{{else}}<p>Reviews are done for today.</p>{{end}}
-{{if not .HasExam}}<p><a href="/settings">Set your exam date</a> so reviews finish before it.</p>{{end}}
+<section class="field today">
+<div class="count">
+{{if and .HasExam (gt .DaysLeft 0)}}<h1><b>{{.DaysLeft}}</b> <span>{{if eq .DaysLeft 1}}day{{else}}days{{end}} to your exam</span></h1><p class="date">{{icon "flag"}}{{day $.User.ExamDate}}</p>
+{{else}}<h1 class="words">{{if not .HasExam}}Today{{else if eq .DaysLeft 0}}Your exam is today{{else}}Your exam date has passed{{end}}</h1><p class="date"><a href="/settings">{{icon "flag"}}{{if .HasExam}}Change your exam date{{else}}Set your exam date{{end}}</a></p>{{end}}
+<div class="queue">
+{{if .Progress.Total}}{{template "ticks" .Progress.Ticks}}
+<p><b>{{.Progress.Done}} of {{.Progress.Total}}</b> reviewed today{{if .Queue.Left}}<br><small>{{.Queue.Due}} due, {{.Queue.New}} new</small>{{end}}</p>
+{{else if .Empty}}<p>Your log is empty. Start with one practice score or one mistake.</p>
+{{else}}<p>No reviews due today.</p>{{end}}
+<p class="actions">{{if .Queue.Left}}<a class="button" href="/review">Start review{{icon "next"}}</a>{{end}}<a class="{{if .Queue.Left}}quiet {{end}}button" href="/practice/new">Log practice</a></p>
 </div>
-<p class="actions">{{if .Queue.Left}}<a class="button" href="/review">Start review</a>{{end}}<a class="{{if .Queue.Left}}quiet{{end}} button" href="/practice/new">Log practice</a></p>
+</div>
+<div class="bands">
+<div class="bandhead"><h2>Where you are now</h2><p>{{icon "flag"}}Target{{with $.User.OverallTarget}}, {{band .}} overall{{end}}</p></div>
+{{template "ruler" .Ruler}}
+</div>
 </section>
-<section class="scores" aria-label="Scores">
+{{if .Empty}}
+<section class="start">
+<h2>Three ways to start</h2>
+<ol>
+<li><a href="/practice/new">{{icon "practice"}}<b>Log a practice score</b><span>A full test, or a single part such as Part 2.</span></a></li>
+<li><a href="/errors/new">{{icon "errors"}}<b>Add a mistake</b><span>What you wrote, the correction, and why.</span></a></li>
+<li><a href="/library/new">{{icon "library"}}<b>Save a word or phrase</b><span>Or paste a whole list at once.</span></a></li>
+</ol>
+</section>
+{{else}}
+<section class="scores" aria-label="Score history">
 {{range .Modules}}
 <article>
-<h2><a href="/practice?module={{.Module}}">{{.Module.Title}}</a></h2>
-{{if .Points}}
-<p class="latest"><b>{{.Latest}}</b> {{.LatestNote}}</p>
-<p class="hint">{{.LatestLabel}}</p>
-<div class="chart">
-<span class="axis"><span>{{.TopLabel}}</span><span>{{.BottomLabel}}</span></span>
-<svg viewBox="0 0 300 96" role="group" aria-label="{{.Module.Title}} scores, oldest to newest">
-{{if .HasTarget}}<line class="target" x1="0" x2="300" y1="{{.TargetY}}" y2="{{.TargetY}}"/>{{end}}
-<polyline points="{{.Line}}"/>
-{{range .Points}}<g tabindex="0" role="img" aria-label="{{.Value}}, {{.Label}}" data-tip="{{.Value}} · {{.Label}}"><circle class="hit" cx="{{.X}}" cy="{{.Y}}" r="12"/><circle class="dot" cx="{{.X}}" cy="{{.Y}}" r="4"/></g>{{end}}
-</svg>
-</div>
-<p class="tip" aria-hidden="true">{{.TargetLabel}}</p>
-{{else}}<p class="hint">No scores yet.</p><p><a href="/practice/new?module={{.Module}}">Log the first one</a></p>{{end}}
+<header><h2>{{icon (print .Module)}}<a href="/practice?module={{.Module}}">{{.Module.Title}}</a></h2>
+{{if .Latest}}<p class="latest"><b>{{.Latest}}</b><span>{{.LatestLabel}}{{if .LatestNote}}<br>{{.LatestNote}}{{end}}</span></p>{{end}}</header>
+{{if .Points}}{{template "trend" .}}
+{{else}}<div class="blank"><p>No scores yet.</p><a class="quiet button" href="/practice/new?module={{.Module}}">Log the first one</a></div>{{end}}
 </article>
 {{end}}
 </section>
@@ -34,14 +41,15 @@
 <section>
 <h2>Question types you miss most</h2>
 {{if .Weak}}<p class="hint">Wrong answers logged in the last 60 days.</p>
-<ul class="bars">{{range .Weak}}<li><span>{{.Type}} <small>{{.Module.Title}}</small></span><b>{{.Count}}</b><progress max="100" value="{{.Percent}}" aria-hidden="true"></progress></li>{{end}}</ul>
+{{template "weak" .Weak}}
 {{else}}<p class="hint">Add wrong question numbers when you log practice, and the pattern shows here.</p>{{end}}
 </section>
 <section>
 <h2>Errors you keep repeating</h2>
-{{if .Repeated}}<ul class="plain">{{range .Repeated}}<li><a class="row" href="/errors/{{.ID}}">{{template "correction" .}}<span class="count">{{.Repeats}}×</span></a></li>{{end}}</ul>
+{{if .Repeated}}<ul class="plain">{{range .Repeated}}<li><a class="row" href="/errors/{{.ID}}">{{template "correction" .}}<span class="times{{if gt .Repeats 2}} often{{end}}">{{.Repeats}}×</span></a></li>{{end}}</ul>
 {{else}}<p class="hint">When you make a logged error again, press “I did it again”. It will show here.</p>{{end}}
 </section>
 </div>
+{{end}}
 {{end}}
 {{end}}

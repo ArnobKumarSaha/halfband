@@ -7,10 +7,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"html/template"
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -58,8 +60,14 @@ type page struct {
 	Notice string
 	Error  string
 	Signup bool
+	Name   string
+	Bare   bool
+	Left   int
 	Data   any
 }
+
+// These pages place the notice themselves, beside their form.
+var barePages = []string{"login", "signup", "recover", "recovery"}
 
 var notices = map[string]string{
 	"saved":    "Saved.",
@@ -77,6 +85,8 @@ type criterion struct {
 
 var funcs = template.FuncMap{
 	"markdown": markdown.Render,
+	"icon":     icon,
+	"asset":    asset,
 	"modules":  func() []scoring.Module { return scoring.Modules },
 	"qtypes":   func() []string { return questionTypes },
 	"kinds":    func() []kindName { return itemKinds },
@@ -100,13 +110,7 @@ var funcs = template.FuncMap{
 		}
 		return strconv.Itoa(v)
 	},
-	"day": func(s string) string {
-		t, err := time.Parse(dateLayout, s)
-		if err != nil {
-			return s
-		}
-		return t.Format("2 Jan 2006")
-	},
+	"day":      formatDay,
 	"noAnswer": func() store.WrongAnswer { return store.WrongAnswer{} },
 	"criteria": func(m scoring.Module, a store.Attempt) []criterion {
 		var out []criterion
@@ -128,6 +132,23 @@ var funcs = template.FuncMap{
 	},
 }
 
+// asset adds a content hash, so a new release never pairs its pages with a cached old stylesheet.
+func asset(name string) (string, error) {
+	b, err := files.ReadFile("static/" + name)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("/static/%s?v=%x", name, crc32.ChecksumIEEE(b)), nil
+}
+
+func formatDay(s string) string {
+	t, err := time.Parse(dateLayout, s)
+	if err != nil {
+		return s
+	}
+	return t.Format("2 Jan 2006")
+}
+
 func New(st *store.Store, cfg Config) (*Server, error) {
 	s := &Server{cfg: cfg, store: st, pages: map[string]*template.Template{},
 		logins: newLimiter(10, 15*time.Minute), loginsByName: newLimiter(50, 15*time.Minute), signups: newLimiter(20, time.Hour)}
@@ -143,10 +164,10 @@ func New(st *store.Store, cfg Config) (*Server, error) {
 		return nil, err
 	}
 	for _, name := range names {
-		if name == "templates/layout.html" {
+		if name == "templates/layout.html" || name == "templates/parts.html" {
 			continue
 		}
-		t, err := template.New("layout.html").Funcs(funcs).ParseFS(files, "templates/layout.html", name)
+		t, err := template.New("layout.html").Funcs(funcs).ParseFS(files, "templates/layout.html", "templates/parts.html", name)
 		if err != nil {
 			return nil, fmt.Errorf("parse %s: %w", name, err)
 		}
@@ -249,7 +270,7 @@ func limitBody(next http.Handler) http.Handler {
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("Cache-Control", "no-store")
@@ -286,7 +307,14 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, name string, p page) {
 	if u, ok := r.Context().Value(userKey{}).(*store.User); ok {
 		p.User = u
+		q, err := s.store.Queue(r.Context(), *u)
+		if err != nil {
+			slog.Error("count reviews for navigation", "err", err)
+		}
+		p.Left = q.Left()
 	}
+	p.Name = name
+	p.Bare = slices.Contains(barePages, name)
 	p.Signup = s.cfg.AllowSignup
 	if p.Notice == "" {
 		p.Notice = notices[r.URL.Query().Get("ok")]

@@ -37,7 +37,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		s.requireUser(s.dashboard)(w, r)
 		return
 	}
-	s.render(w, r, http.StatusOK, "landing", page{Title: "Halfband"})
+	s.render(w, r, http.StatusOK, "landing", page{Title: "Halfband", Data: landing})
 }
 
 func (s *Server) about(w http.ResponseWriter, r *http.Request) {
@@ -60,10 +60,23 @@ type dashboardData struct {
 	Queue    store.QueueCounts
 	DaysLeft int
 	HasExam  bool
+	Progress reviewProgress
+	Ruler    bandRuler
 	Modules  []moduleSummary
 	Weak     []weakType
 	Repeated []store.Mistake
 	Empty    bool
+}
+
+type reviewProgress struct {
+	Done, Total int
+	Ticks       []tick
+}
+
+func (s *Server) reviewProgress(r *http.Request, u store.User, q store.QueueCounts) (reviewProgress, error) {
+	done, err := s.store.ReviewedToday(r.Context(), u)
+	total := done + q.Left()
+	return reviewProgress{done, total, progressTicks(done, total)}, err
 }
 
 func (s *Server) dashboard(w http.ResponseWriter, r *http.Request, u store.User) {
@@ -76,7 +89,12 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request, u store.User)
 		s.fail(w, r, err)
 		return
 	}
+	if d.Progress, err = s.reviewProgress(r, u, d.Queue); err != nil {
+		s.fail(w, r, err)
+		return
+	}
 	d.Empty = d.Queue.Total == 0
+	byModule := map[scoring.Module][]store.Attempt{}
 	for _, m := range scoring.Modules {
 		attempts, err := s.store.Attempts(ctx, u.ID, m, chartPoints, 0)
 		if err != nil {
@@ -85,8 +103,10 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request, u store.User)
 		}
 		d.Empty = d.Empty && len(attempts) == 0
 		slices.Reverse(attempts)
+		byModule[m] = attempts
 		d.Modules = append(d.Modules, summarise(m, attempts, u.Target(m)))
 	}
+	d.Ruler = newRuler(scoring.Modules, byModule, u.Target)
 	weak, err := s.store.WeakTypes(ctx, u.ID, u.Now().AddDate(0, 0, -weakDays).Format(dateLayout), listSize)
 	if err != nil {
 		s.fail(w, r, err)
@@ -105,6 +125,7 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request, u store.User)
 
 type practiceForm struct {
 	Attempt  store.Attempt
+	Ruler    bandRuler
 	Mistakes []store.Mistake
 }
 
@@ -145,7 +166,8 @@ func (s *Server) practiceEdit(w http.ResponseWriter, r *http.Request, u store.Us
 		s.fail(w, r, err)
 		return
 	}
-	s.render(w, r, http.StatusOK, "practice_form", page{Title: "Practice entry", Nav: "practice", Data: practiceForm{a, mistakes}})
+	ruler := newRuler([]scoring.Module{a.Module}, map[scoring.Module][]store.Attempt{a.Module: {a}}, u.Target)
+	s.render(w, r, http.StatusOK, "practice_form", page{Title: "Practice entry", Nav: "practice", Data: practiceForm{a, ruler, mistakes}})
 }
 
 func (s *Server) practiceSave(w http.ResponseWriter, r *http.Request, u store.User) {
@@ -209,7 +231,7 @@ func (s *Server) readWrong(f *formReader, a *store.Attempt) {
 		}
 		a.Wrong = append(a.Wrong, store.WrongAnswer{Question: n, Type: t})
 	}
-	if a.Total > 0 && len(a.Wrong) > a.Total-a.Correct {
+	if a.Total >= a.Correct && a.Total > 0 && len(a.Wrong) > a.Total-a.Correct {
 		f.problem(fmt.Sprintf("You listed %d wrong questions, but the score leaves only %d wrong.", len(a.Wrong), a.Total-a.Correct))
 	}
 }
@@ -552,6 +574,10 @@ type reviewData struct {
 	Mistake store.Mistake
 	Rule    store.Rule
 	Cloze   string
+
+	Progress reviewProgress
+	Steps    []tick
+	NextDue  string
 }
 
 var wordRe = regexp.MustCompile(`[\p{L}'’-]+`)
@@ -580,11 +606,20 @@ func (s *Server) review(w http.ResponseWriter, r *http.Request, u store.User) {
 	if d.Queue, err = s.store.Queue(ctx, u); err == nil {
 		d.Card, err = s.store.NextCard(ctx, u, d.Queue)
 	}
+	if err == nil || errors.Is(err, store.ErrNotFound) {
+		var countErr error
+		if d.Progress, countErr = s.reviewProgress(r, u, d.Queue); countErr != nil {
+			s.fail(w, r, countErr)
+			return
+		}
+	}
 	if errors.Is(err, store.ErrNotFound) {
 		s.render(w, r, http.StatusOK, "review_done", page{Title: "Review", Nav: "review", Data: d})
 		return
 	}
 	if err == nil {
+		d.NextDue = store.NextDue(d.Card.ID, d.Card.Step, u.Today(), u.ExamDate)
+		d.Steps = progressTicks(d.Card.Step, store.ReviewSteps)
 		switch d.Card.Type {
 		case "item":
 			d.Item, err = s.store.Item(ctx, u.ID, d.Card.TargetID)

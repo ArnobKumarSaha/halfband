@@ -44,4 +44,4 @@ Halfband is not affiliated with, or approved by, the IELTS Partners. IELTS is th
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The Archivo typeface in `internal/web/static/fonts` is under the [SIL Open Font License](internal/web/static/fonts/OFL.txt).

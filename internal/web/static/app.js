@@ -82,6 +82,7 @@ document.addEventListener("keydown", (e) => {
 
 const review = document.querySelector("[data-review]");
 if (review) {
+  review.classList.add("has-keys");
   const answer = review.querySelector(".answer");
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.target.closest("button, a, input, summary")) return;

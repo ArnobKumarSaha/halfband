@@ -1,20 +1,30 @@
 {{define "content"}}
 {{$d := .Data}}
 <section class="review" data-review>
-<p class="hint">{{$d.Queue.Left}} left today{{if $d.Card.IsNew}} · new{{end}}</p>
+<header><p><b>{{$d.Progress.Done}} of {{$d.Progress.Total}}</b> done today</p><a href="/">Leave review</a>{{template "ticks" $d.Progress.Ticks}}</header>
+<div class="flash">
+<p class="about">{{if eq $d.Card.Type "item"}}<span>{{icon "library"}}{{kindName $d.Item.Kind}}</span>
+{{else if eq $d.Card.Type "error"}}<span>{{icon "errors"}}{{$d.Mistake.Module.Title}} error</span>{{if $d.Mistake.Source}}<small>{{$d.Mistake.Source}}</small>{{end}}
+{{else}}<span>{{icon "rules"}}{{if $d.Rule.Module}}{{$d.Rule.Module.Title}} rule{{else}}General rule{{end}}</span>{{end}}
+{{if $d.Card.IsNew}}<em>New</em>{{else}}<span class="step"><span class="sr">Remembered {{$d.Card.Step}} times in a row</span>{{template "ticks" $d.Steps}}</span>{{end}}</p>
+<div class="front">
 {{if eq $d.Card.Type "item"}}
 <h1>{{if $d.Item.Meaning}}{{$d.Item.Meaning}}{{else if $d.Cloze}}{{$d.Cloze}}{{else if $d.Item.Synonyms}}Another way to say: {{$d.Item.Synonyms}}{{else}}Use this in a sentence: {{$d.Item.Text}}{{end}}</h1>
 {{if and $d.Item.Meaning $d.Cloze}}<p class="example">{{$d.Cloze}}</p>{{end}}
 {{if and (not $d.Item.Meaning) $d.Cloze $d.Item.Synonyms}}<p class="hint">Similar: {{$d.Item.Synonyms}}</p>{{end}}
 {{else if eq $d.Card.Type "error"}}
-<p>{{$d.Mistake.Module.Title}}{{if $d.Mistake.Source}} · {{$d.Mistake.Source}}{{end}}</p><h1>Correct this: <span class="mine">{{$d.Mistake.Mine}}</span></h1>
-{{else}}<p>{{if $d.Rule.Module}}{{$d.Rule.Module.Title}} rule{{else}}General rule{{end}}</p><h1>{{$d.Rule.Title}}</h1><p>Say the details, or give an example.</p>{{end}}
-<details class="answer"><summary>Show answer</summary>
+<p class="task">Correct this</p><h1>{{$d.Mistake.Mine}}</h1>
+{{else}}<h1>{{$d.Rule.Title}}</h1><p class="task">Say the details, or give an example.</p>{{end}}
+</div>
+<details class="answer"><summary>Show answer<kbd>Space</kbd></summary>
+<div class="back">
 {{if eq $d.Card.Type "item"}}<p class="term">{{$d.Item.Text}}</p>
-{{if $d.Item.Example}}<p class="example">{{$d.Item.Example}}</p>{{end}}{{if $d.Item.Collocations}}<p>Goes with: {{$d.Item.Collocations}}</p>{{end}}{{if $d.Item.Antonyms}}<p>Opposite: {{$d.Item.Antonyms}}</p>{{end}}{{if $d.Item.Note}}<div>{{markdown $d.Item.Note}}</div>{{end}}
-{{else if eq $d.Card.Type "error"}}{{template "correction" $d.Mistake}}{{if $d.Mistake.Why}}<p>{{$d.Mistake.Why}}</p>{{end}}{{if $d.Mistake.Lesson}}<p><b>Next time:</b> {{$d.Mistake.Lesson}}</p>{{end}}
+{{if $d.Item.Example}}<p class="example">{{$d.Item.Example}}</p>{{end}}{{if or $d.Item.Collocations $d.Item.Antonyms}}<dl>{{if $d.Item.Collocations}}<div><dt>Goes with</dt><dd>{{$d.Item.Collocations}}</dd></div>{{end}}{{if $d.Item.Antonyms}}<div><dt>Opposite</dt><dd>{{$d.Item.Antonyms}}</dd></div>{{end}}</dl>{{end}}{{if $d.Item.Note}}<div>{{markdown $d.Item.Note}}</div>{{end}}
+{{else if eq $d.Card.Type "error"}}<p class="term correct">{{$d.Mistake.Correct}}</p>{{if $d.Mistake.Why}}<p>{{$d.Mistake.Why}}</p>{{end}}{{if $d.Mistake.Lesson}}<p class="lesson"><b>Next time:</b> {{$d.Mistake.Lesson}}</p>{{end}}
 {{else}}<div class="body">{{markdown $d.Rule.Body}}</div>{{end}}
-<form method="post" action="/review/{{$d.Card.ID}}" class="grades"><button class="quiet" name="result" value="again">Forgot it</button><button class="button" name="result" value="good">Remembered</button><button class="link" name="result" value="pause">Stop reviewing this</button></form>
+</div>
+<form method="post" action="/review/{{$d.Card.ID}}" class="grades"><button class="forgot" name="result" value="again"><span>Forgot it<kbd>1</kbd></span><small>Back again today</small></button><button class="button" name="result" value="good"><span>Remembered<kbd>2</kbd></span><small>Next on {{day $d.NextDue}}</small></button><button class="link" name="result" value="pause">Stop reviewing this</button></form>
 </details>
+</div>
 </section>
 {{end}}

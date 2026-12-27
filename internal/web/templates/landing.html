@@ -1,12 +1,31 @@
 {{define "content"}}
-<section class="hero">
+{{$d := .Data}}
+<section class="field hero">
+<div class="pitch">
 <h1>See what is holding your band back.</h1>
-<p>Log every practice test, keep every mistake, and get the ones you repeat back for review before exam day. Free, for anyone preparing for IELTS.</p>
-<p class="actions">{{if .Signup}}<a class="button" href="/signup">Create an account</a>{{end}}<a href="/login">Log in</a></p>
+<div><p>Log every practice test, keep every mistake, and get the ones you repeat back for review before exam day. Free, for anyone preparing for IELTS.</p>
+<p class="actions">{{if .Signup}}<a class="button" href="/signup">Create an account</a>{{end}}<a class="{{if .Signup}}quiet {{end}}button" href="/login">Log in</a></p></div>
+</div>
+<div class="bands">
+<div class="bandhead"><h2>Your latest bands against your target</h2><p>{{icon "flag"}}Target. Example data</p></div>
+{{template "ruler" $d.Ruler}}
+</div>
 </section>
-<section class="tour">
-<div><h2>Practice log</h2><p class="sample">Cambridge 12 · Test 5 · Part 2 <b>8/10</b></p><p>Note which questions went wrong and what type they were. The types that cost you most rise to the top.</p></div>
-<div><h2>Error log</h2><div class="fix"><p class="mine">less visitors</p><p class="correct">fewer visitors</p></div><p>Each error counts how often you repeat it, and returns in review until it stops.</p></div>
-<div><h2>Library and rules</h2><p class="sample">stem from + cause</p><p>Keep words, phrases, sentence structures, official test rules and the rules you write for yourself.</p></div>
+<section class="feature">
+<div class="say"><h2>Find the question types that cost you marks</h2><p>Log a full test or a single part, and note which questions went wrong and what type they were. The types you miss most rise to the top.</p><p>Listening and Academic Reading bands are estimated for full 40-question tests only, from the averages ielts.org publishes.</p></div>
+<div class="show"><p class="hint">Example: wrong answers by type</p>{{template "weak" $d.Weak}}</div>
 </section>
+<section class="feature">
+<div class="say"><h2>Stop making the same mistake</h2><p>Write down what you wrote and what it should have been. Halfband counts each repeat and brings the error back in review.</p><p>For essays, it builds a marking request for the assistant you already use, then picks the errors out of the reply.</p></div>
+<div class="show"><p class="hint">Example: an error and its count</p><div class="row big">{{template "correction" $d.Mistake}}<span class="times{{if gt $d.Mistake.Repeats 2}} often{{end}}">{{$d.Mistake.Repeats}}×</span></div></div>
+</section>
+<section class="feature">
+<div class="say"><h2>Review a little every day</h2><p>Every word, error and rule becomes a card. Cards come back after 1, 3, 7, 14, 30 and 60 days, and earlier if your exam is closer.</p></div>
+<div class="show"><p class="hint">Example: today’s review, 8 of 20 done</p>{{template "ticks" $d.Progress}}<p class="ask">exist as a result of</p><p class="hint">Much workplace stress _____ unrealistic deadlines.</p></div>
+</section>
+<section class="feature">
+<div class="say"><h2>Watch a module move half a band at a time</h2><p>Each module keeps its own history, with your target marked on the chart.</p></div>
+<div class="show scores"><article><p class="hint">Example: Writing bands</p>{{template "trend" $d.Trend}}</article></div>
+</section>
+{{if .Signup}}<section class="closing"><h2>Start with one score or one mistake.</h2><p>No email address, no adverts, no tracking.</p><p><a class="button" href="/signup">Create an account</a></p></section>{{end}}
 {{end}}

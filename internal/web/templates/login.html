@@ -1,11 +1,15 @@
 {{define "content"}}
-<section class="narrow">
+<section class="auth">
+{{template "authside"}}
+<div class="door">
 <h1>Log in</h1>
+{{template "flash" .}}
 <form method="post" action="/login">
 <label>Username<input name="username" value="{{.Data.Username}}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
 <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
 <button class="button">Log in</button>
 </form>
 <p><a href="/recover">Forgot your password?</a></p>{{if .Signup}}<p>New here? <a href="/signup">Create an account</a></p>{{end}}
+</div>
 </section>
 {{end}}

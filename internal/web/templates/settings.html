@@ -1,17 +1,19 @@
 {{define "content"}}
 {{$u := .Data}}
-<h1>Settings</h1>
-<form method="post" action="/settings" class="card">
-<div class="grid"><label>Exam date<input type="date" name="exam_date" value="{{$u.ExamDate}}"></label>
+<div class="head"><h1>Settings</h1></div>
+<form method="post" action="/settings" class="sheet">
+<div class="part"><h2>Exam and reviews</h2>
+<div class="grid even"><label>Exam date<input type="date" name="exam_date" value="{{$u.ExamDate}}"></label>
 <label>New cards a day<input name="new_per_day" inputmode="numeric" value="{{$u.NewPerDay}}" required></label>
-<label>Time zone<input name="timezone" value="{{$u.Timezone}}" required></label></div>
-<fieldset><legend>Target bands</legend><div class="grid">{{range $i, $m := modules}}<label>{{$m.Title}}<input name="target_{{$m}}" inputmode="decimal" value="{{band (index $u.Targets $i)}}" required></label>{{end}}</div>
+<label>Time zone<input name="timezone" value="{{$u.Timezone}}" required></label></div></div>
+<fieldset class="part"><legend>Target bands</legend><div class="grid targets">{{range $i, $m := modules}}<label><span>{{icon (print $m)}}{{$m.Title}}</span><input name="target_{{$m}}" inputmode="decimal" value="{{band (index $u.Targets $i)}}" required></label>{{end}}</div>
 <p class="hint">These average to an overall band of {{band $u.OverallTarget}}.</p></fieldset>
-<button class="button">Save settings</button>
+<p class="save"><button class="button">Save settings</button></p>
 </form>
-<h2>Your data</h2>
-<p><a href="/settings/export">Download everything as JSON</a></p>
-<details class="card"><summary>Delete my account</summary>
+<section class="sheet"><h2>Your data</h2>
+<p>Scores, errors, library and rules in one file.</p>
+<p><a class="quiet button" href="/settings/export">{{icon "download"}}Download everything as JSON</a></p>
+<details class="extra"><summary>{{icon "next"}}Delete my account</summary>
 <p>This removes your scores, errors, library and rules. It can't be undone.</p>
-<form method="post" action="/settings/delete" data-confirm="Delete your account and everything in it?"><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="danger">Delete my account</button></form></details>
+<form method="post" action="/settings/delete" data-confirm="Delete your account and everything in it?"><label class="short">Password<input type="password" name="password" autocomplete="current-password" required></label><button class="danger">Delete my account</button></form></details></section>
 {{end}}

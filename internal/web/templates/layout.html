@@ -5,44 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{if eq .Title "Halfband"}}Halfband: IELTS prep in one place{{else}}{{.Title}} · Halfband{{end}}</title>
 <meta name="description" content="Free practice log, error log, vocabulary and rules for people preparing for IELTS.">
-<meta name="theme-color" content="#f3f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10181f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="{{if .User}}#ffffff{{else}}#1d3fd1{{end}}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{if .User}}#14161c{{else}}#1b329b{{end}}" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
-<link rel="stylesheet" href="/static/app.css">
-<script src="/static/app.js" defer></script>
+<link rel="preload" href="/static/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{asset "app.css"}}">
+<script src="{{asset "app.js"}}" defer></script>
 </head>
-<body{{if .User}} class="signed-in"{{end}}>
+<body class="{{if .User}}signed-in{{else}}guest{{end}} page-{{.Name}}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-<a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22V10M10 22v-7M16 22V10M22 22v-7M28 22V10"/></svg>Halfband</a>
+<a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M6 23V9M11 23v-7M16 23V9M26 23V9"/><path class="half" d="M21 23v-7"/></svg>Halfband</a>
 {{if .User}}
-<nav class="main" aria-label="Main">
-<a href="/"{{if eq .Nav "home"}} aria-current="page"{{end}}>Today</a>
-<a href="/review"{{if eq .Nav "review"}} aria-current="page"{{end}}>Review</a>
-<a href="/practice"{{if eq .Nav "practice"}} aria-current="page"{{end}}>Practice</a>
-<a href="/errors"{{if eq .Nav "errors"}} aria-current="page"{{end}}>Errors</a>
-<a href="/library"{{if eq .Nav "library"}} aria-current="page"{{end}}>Library</a>
-</nav>
-<details class="menu"><summary>Add</summary><div>
-<a href="/practice/new">Practice score</a><a href="/errors/new">Error</a><a href="/library/new">Word or phrase</a><a href="/rules/new">Rule</a>
+<details class="menu add"><summary>{{icon "plus"}}Add</summary><div>
+<a href="/practice/new">{{icon "practice"}}Practice score</a><a href="/errors/new">{{icon "errors"}}Error</a><a href="/library/new">{{icon "library"}}Word or phrase</a><a href="/rules/new">{{icon "rules"}}Rule</a>
 </div></details>
-<details class="menu"><summary>More</summary><div>
-<a href="/rules">Rules</a><a href="/marking">Essay marking</a><a href="/settings">Settings</a><a href="/about">About</a>
-<form method="post" action="/logout"><button class="link">Log out</button></form>
+<nav class="main" aria-label="Main">
+<a href="/"{{if eq .Nav "home"}} aria-current="page"{{end}}>{{icon "today"}}<span>Today</span></a>
+<a href="/review"{{if eq .Nav "review"}} aria-current="page"{{end}}>{{icon "review"}}<span>Review</span>{{if .Left}}<b class="left">{{.Left}}<span class="sr"> left today</span></b>{{end}}</a>
+<a href="/practice"{{if eq .Nav "practice"}} aria-current="page"{{end}}>{{icon "practice"}}<span>Practice</span></a>
+<a href="/errors"{{if eq .Nav "errors"}} aria-current="page"{{end}}>{{icon "errors"}}<span>Errors</span></a>
+<a href="/library"{{if eq .Nav "library"}} aria-current="page"{{end}}>{{icon "library"}}<span>Library</span></a>
+<a class="desk" href="/rules"{{if eq .Nav "rules"}} aria-current="page"{{end}}>{{icon "rules"}}<span>Rules</span></a>
+<a class="desk" href="/marking"{{if eq .Nav "marking"}} aria-current="page"{{end}}>{{icon "marking"}}<span>Essay marking</span></a>
+</nav>
+<div class="account desk">
+<a href="/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}>{{icon "settings"}}<span>Settings</span></a>
+<a href="/about">{{icon "about"}}<span>About</span></a>
+<form method="post" action="/logout"><button class="plainlink">{{icon "logout"}}<span>Log out</span></button></form>
+</div>
+<details class="menu more"><summary>{{icon "more"}}<span class="sr">More</span></summary><div>
+<a href="/rules">{{icon "rules"}}Rules</a><a href="/marking">{{icon "marking"}}Essay marking</a><a href="/settings">{{icon "settings"}}Settings</a><a href="/about">{{icon "about"}}About</a>
+<form method="post" action="/logout"><button class="plainlink">{{icon "logout"}}Log out</button></form>
 </div></details>
 {{else}}
-<nav class="guest" aria-label="Account"><a href="/about">About</a><a href="/login">Log in</a></nav>
+<nav class="account" aria-label="Account"><a href="/about">About</a><a href="/login">Log in</a></nav>
 {{end}}
 </header>
+<div class="stage">
 <main id="main">
-{{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
-{{if .Error}}<p class="problem" role="alert">{{.Error}}</p>{{end}}
+{{if not .Bare}}{{template "flash" .}}{{end}}
 {{template "content" .}}
 </main>
 <footer>Not affiliated with, or approved by, the IELTS Partners. IELTS is their registered trade mark.</footer>
+</div>
 </body>
 </html>
-{{define "pager"}}{{if or .Prev .Next}}<nav class="pager" aria-label="Pages">{{if .Prev}}<a href="{{.Prev}}">Previous</a>{{end}}{{if .Next}}<a href="{{.Next}}">Next</a>{{end}}</nav>{{end}}{{end}}
-{{define "correction"}}<div class="fix"><p class="mine"><span class="sr">You wrote: </span>{{.Mine}}</p><p class="correct"><span class="sr">Correct: </span>{{.Correct}}</p></div>{{end}}

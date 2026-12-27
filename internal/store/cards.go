@@ -25,6 +25,8 @@ func (q QueueCounts) Left() int { return q.Due + q.New }
 
 var intervals = []int{1, 3, 7, 14, 30, 60}
 
+var ReviewSteps = len(intervals)
+
 const finalReviewDays = 7
 
 // NextDue pulls any review that would land on or after the exam back into the last week before it,
@@ -54,6 +56,16 @@ func (s *Store) Queue(ctx context.Context, u User) (QueueCounts, error) {
 		today, today, u.ID).Scan(&q.Due, &fresh, &introduced, &q.Total)
 	q.New = min(fresh, max(0, u.NewPerDay-introduced))
 	return q, err
+}
+
+// ReviewedToday leaves out cards marked forgotten, because those are still in today's queue.
+func (s *Store) ReviewedToday(ctx context.Context, u User) (int, error) {
+	now := u.Now()
+	midnight := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	var n int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM cards WHERE user_id = ? AND paused = 0 AND reviewed_at >= ? AND due_on > ?`,
+		u.ID, midnight.UnixNano(), u.Today()).Scan(&n)
+	return n, err
 }
 
 func scanCard(row *sql.Row) (Card, error) {

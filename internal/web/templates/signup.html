@@ -1,14 +1,18 @@
 {{define "content"}}
-<section class="narrow">
+<section class="auth">
+{{template "authside"}}
+<div class="door">
 <h1>Create an account</h1>
+{{template "flash" .}}
 <form method="post" action="/signup">
 <label>Username<input name="username" value="{{.Data.Username}}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
 <label>Password<input type="password" name="password" autocomplete="new-password" minlength="6" required aria-describedby="pw"></label>
-<p class="hint" id="pw">At least 6 characters.</p>
+<p class="hint under" id="pw">At least 6 characters.</p>
 <input type="hidden" name="timezone" data-timezone>
 <button class="button">Create account</button>
 </form>
 <p>Already have one? <a href="/login">Log in</a></p>
 <p class="hint">No email needed. <a href="/about">What is stored</a></p>
+</div>
 </section>
 {{end}}

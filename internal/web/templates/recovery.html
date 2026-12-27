@@ -1,8 +1,13 @@
 {{define "content"}}
-<section class="narrow">
+<section class="auth">
+{{template "authside"}}
+<div class="door">
 <h1>{{.Title}}</h1>
+{{template "flash" .}}
 <p>This code is the only way back in if you forget your password. It is shown once.</p>
-<p class="code" id="recovery-code">{{.Data}}</p>
-<p class="actions"><button class="quiet" type="button" data-copy="recovery-code">Copy code</button><a class="button" href="/settings">I saved it. Set my exam date</a></p>
+<p class="code">{{icon "key"}}<span id="recovery-code">{{.Data}}</span></p>
+<button class="quiet" type="button" data-copy="recovery-code">Copy code</button>
+<a class="button" href="/settings">I saved it. Set my exam date</a>
+</div>
 </section>
 {{end}}

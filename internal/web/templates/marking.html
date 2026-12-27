@@ -1,23 +1,27 @@
 {{define "content"}}
 {{$d := .Data}}
-<h1>Essay marking</h1>
-<p>Use Claude or another assistant to mark an essay, then bring the errors back here. Halfband doesn't send your essay anywhere.</p>
+<div class="head"><div><h1>Essay marking</h1><p>Use Claude or another assistant to mark an essay, then bring the errors back here. Halfband doesn't send your essay anywhere.</p></div></div>
+<div class="stages">
+<section>
+<form method="post" action="/marking/prompt" class="sheet">
 <h2>Prepare your essay</h2>
-<form method="post" action="/marking/prompt" class="card">
 <fieldset class="choice"><legend>Task</legend><label><input type="radio" name="task" value="1"{{if eq $d.Task "1"}} checked{{end}}>Task 1</label><label><input type="radio" name="task" value="2"{{if eq $d.Task "2"}} checked{{end}}>Task 2</label></fieldset>
 <label>Question<textarea name="prompt" rows="3" required>{{$d.Prompt}}</textarea></label>
 <label>Your essay<textarea name="essay" rows="12" required spellcheck="false" data-count="words">{{$d.Essay}}</textarea></label>
-<p class="hint" id="words" aria-live="off">{{if $d.Words}}{{$d.Words}} words, minimum {{$d.Minimum}}{{end}}</p>
-<button class="button">Create marking request</button>
+<p class="hint under" id="words" aria-live="off">{{if $d.Words}}{{$d.Words}} words, minimum {{$d.Minimum}}{{end}}</p>
+<p class="save"><button class="button">Create marking request</button></p>
 </form>
-{{if $d.Output}}<section class="card" id="output"><h2>Copy this to your assistant</h2><label class="sr" for="request">Marking request</label><textarea id="request" rows="10" readonly>{{$d.Output}}</textarea><button class="button" type="button" data-copy="request">Copy request</button></section>{{end}}
-<h2>Bring back the feedback</h2>
+{{if $d.Output}}<div class="sheet ready" id="output"><h2>Copy this to your assistant</h2><label class="sr" for="request">Marking request</label><textarea id="request" rows="10" readonly>{{$d.Output}}</textarea><p class="save"><button class="button" type="button" data-copy="request">Copy request</button></p></div>{{end}}
+</section>
+<section>
 {{if $d.Found}}
-<form method="post" action="/marking/import" class="card"><p>Choose the errors to keep. Ones already in your log are counted as repeats.</p>
+<form method="post" action="/marking/import" class="sheet"><h2>{{plural (len $d.Found) "error" "errors"}} found</h2><p class="hint">Choose the errors to keep. Ones already in your log are counted as repeats.</p>
 <ul class="plain">{{range $n, $m := $d.Found}}<li><label class="pick"><input type="checkbox" name="pick" value="{{$n}}" checked><span>{{template "correction" $m.Mistake}}<small>{{$m.Type}}{{if $m.ExistingID}} · already logged{{end}}</small></span></label>
 <input type="hidden" name="mine_{{$n}}" value="{{$m.Mine}}"><input type="hidden" name="correct_{{$n}}" value="{{$m.Correct}}"><input type="hidden" name="type_{{$n}}" value="{{$m.Type}}"><input type="hidden" name="why_{{$n}}" value="{{$m.Why}}"></li>{{end}}</ul>
-<button class="button">Add to error log</button></form>
+<p class="save"><button class="button">Add to error log</button></p></form>
 {{else}}
-<form method="post" action="/marking/preview" class="card"><label>Feedback<textarea name="feedback" rows="8" required placeholder="Paste the whole reply. The error table is picked out for you.">{{$d.Feedback}}</textarea></label><button class="button">Find errors</button></form>
+<form method="post" action="/marking/preview" class="sheet"><h2>Bring back the feedback</h2><label>Feedback<textarea name="feedback" rows="12" required placeholder="Paste the whole reply. The error table is picked out for you.">{{$d.Feedback}}</textarea></label><p class="save"><button class="button">Find errors</button></p></form>
 {{end}}
+</section>
+</div>
 {{end}}
