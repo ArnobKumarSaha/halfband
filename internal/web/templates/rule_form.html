@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$r := .Data.Rule}}
+<h1>{{.Title}}</h1>
+<form method="post" action="/rules/save" class="card">
+<input type="hidden" name="id" value="{{$r.ID}}">
+<label>The rule in one line<input name="title" value="{{$r.Title}}" required placeholder="A heading used twice means the earlier match needs a recheck"></label>
+<div class="grid"><label>Module<select name="module"><option value="">General</option>{{range modules}}<option value="{{.}}"{{if eq . $r.Module}} selected{{end}}>{{.Title}}</option>{{end}}</select></label>
+<label>Where it comes from<select name="kind"><option value="mine"{{if eq $r.Kind "mine"}} selected{{end}}>My own</option><option value="tip"{{if eq $r.Kind "tip"}} selected{{end}}>A teacher or book</option><option value="official"{{if eq $r.Kind "official"}} selected{{end}}>Official source</option></select></label></div>
+<label>Details<textarea name="body" rows="8" aria-describedby="md">{{$r.Body}}</textarea></label>
+<p class="hint" id="md">You can use **bold**, - lists and | tables |.</p>
+<label>Link to source<input type="url" name="source_url" value="{{$r.SourceURL}}" placeholder="https://"></label>
+<button class="button">Save rule</button>
+</form>
+{{if .Data.Mistakes}}<h2>Errors that broke this rule</h2><ul class="plain">{{range .Data.Mistakes}}<li><a class="row" href="/errors/{{.ID}}">{{template "correction" .}}<span class="count">{{.Repeats}}×</span></a></li>{{end}}</ul>{{end}}
+{{if $r.ID}}<div class="actions">{{if .Data.Paused}}<form method="post" action="/review/resume/rule/{{$r.ID}}"><button class="quiet">Put back in reviews</button></form>{{end}}
+<form method="post" action="/rules/{{$r.ID}}/delete" data-confirm="Delete this rule?"><button class="danger">Delete rule</button></form></div>{{end}}
+{{end}}

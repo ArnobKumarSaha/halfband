@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$u := .Data}}
+<h1>Settings</h1>
+<form method="post" action="/settings" class="card">
+<div class="grid"><label>Exam date<input type="date" name="exam_date" value="{{$u.ExamDate}}"></label>
+<label>New cards a day<input name="new_per_day" inputmode="numeric" value="{{$u.NewPerDay}}" required></label>
+<label>Time zone<input name="timezone" value="{{$u.Timezone}}" required></label></div>
+<fieldset><legend>Target bands</legend><div class="grid">{{range $i, $m := modules}}<label>{{$m.Title}}<input name="target_{{$m}}" inputmode="decimal" value="{{band (index $u.Targets $i)}}" required></label>{{end}}</div>
+<p class="hint">These average to an overall band of {{band $u.OverallTarget}}.</p></fieldset>
+<button class="button">Save settings</button>
+</form>
+<h2>Your data</h2>
+<p><a href="/settings/export">Download everything as JSON</a></p>
+<details class="card"><summary>Delete my account</summary>
+<p>This removes your scores, errors, library and rules. It can't be undone.</p>
+<form method="post" action="/settings/delete" data-confirm="Delete your account and everything in it?"><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="danger">Delete my account</button></form></details>
+{{end}}

@@ -1,0 +1,8 @@
+{{define "content"}}
+<section class="narrow">
+<h1>{{.Title}}</h1>
+<p>This code is the only way back in if you forget your password. It is shown once.</p>
+<p class="code" id="recovery-code">{{.Data}}</p>
+<p class="actions"><button class="quiet" type="button" data-copy="recovery-code">Copy code</button><a class="button" href="/settings">I saved it. Set my exam date</a></p>
+</section>
+{{end}}

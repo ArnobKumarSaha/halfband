@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="head"><h1>Practice log</h1><a class="button" href="/practice/new{{if .Data.Module}}?module={{.Data.Module}}{{end}}">Log practice</a></div>
+<nav class="filters" aria-label="Filter by module"><a href="/practice"{{if eq .Data.Module ""}} aria-current="true"{{end}}>All</a>{{range modules}}<a href="/practice?module={{.}}"{{if eq . $.Data.Module}} aria-current="true"{{end}}>{{.Title}}</a>{{end}}</nav>
+{{if .Data.Rows}}
+<div class="scroll"><table>
+<thead><tr><th>Date</th><th class="opt">Module</th><th>Practice</th><th>Score</th><th>Band</th><th class="opt">Time</th></tr></thead>
+<tbody>{{range .Data.Rows}}<tr>
+<td class="date">{{day .TakenOn}}</td><td class="opt">{{.Module.Title}}</td><td><a href="/practice/{{.ID}}">{{.Label}}</a> <small class="phone">{{.Module.Title}}</small></td>
+<td class="nowrap">{{if .Total}}{{.Correct}}/{{.Total}}{{end}}</td>
+<td class="nowrap">{{if .BandValue}}{{band .BandValue}}{{else if .Estimate}}{{.Estimate}} <small>est.</small>{{end}}</td>
+<td class="nowrap opt">{{if .Minutes}}{{.Minutes}} min{{end}}</td></tr>{{end}}</tbody>
+</table></div>
+{{template "pager" .Data.Pager}}
+{{else}}<p class="empty">Nothing logged here yet. Add a full test, or a single part such as Cambridge 12, Test 5, Part 2.</p>{{end}}
+{{end}}

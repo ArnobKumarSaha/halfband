@@ -1,0 +1,14 @@
+{{define "content"}}
+<section class="narrow">
+<h1>Create an account</h1>
+<form method="post" action="/signup">
+<label>Username<input name="username" value="{{.Data.Username}}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Password<input type="password" name="password" autocomplete="new-password" minlength="6" required aria-describedby="pw"></label>
+<p class="hint" id="pw">At least 6 characters.</p>
+<input type="hidden" name="timezone" data-timezone>
+<button class="button">Create account</button>
+</form>
+<p>Already have one? <a href="/login">Log in</a></p>
+<p class="hint">No email needed. <a href="/about">What is stored</a></p>
+</section>
+{{end}}

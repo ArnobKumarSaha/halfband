@@ -1,0 +1,27 @@
+{{define "content"}}
+{{$i := .Data.Item}}
+<h1>{{.Title}}</h1>
+<form method="post" action="/library/save" class="card">
+<input type="hidden" name="id" value="{{$i.ID}}">
+<fieldset class="choice"><legend>Type</legend>{{range kinds}}<label><input type="radio" name="kind" value="{{.Value}}"{{if eq .Value $i.Kind}} checked{{end}} required>{{.Label}}</label>{{end}}</fieldset>
+<label>Text<input name="text" value="{{$i.Text}}" required{{if not $i.ID}} autofocus{{end}} placeholder="stem from"></label>
+<label>Meaning<input name="meaning" value="{{$i.Meaning}}" placeholder="exist as a result of"></label>
+<label>Example<textarea name="example" rows="2" placeholder="Much workplace stress stems from unrealistic deadlines.">{{$i.Example}}</textarea></label>
+<details{{if $i.ID}} open{{end}}><summary>More details</summary>
+<div class="grid"><label>Synonyms<input name="synonyms" value="{{$i.Synonyms}}"></label><label>Antonyms<input name="antonyms" value="{{$i.Antonyms}}"></label>
+<label>Goes with<input name="collocations" value="{{$i.Collocations}}"></label><label>Topic<input name="topic" value="{{$i.Topic}}" list="topics"></label></div>
+<datalist id="topics">{{range .Data.Topics}}<option>{{.}}</option>{{end}}</datalist>
+<label>Note<textarea name="note" rows="2">{{$i.Note}}</textarea></label></details>
+<p class="actions"><button class="button">Save</button>{{if not $i.ID}}<button class="quiet" name="then" value="another">Save and add another</button>{{end}}</p>
+</form>
+{{if $i.ID}}<div class="actions">{{if .Data.Paused}}<form method="post" action="/review/resume/item/{{$i.ID}}"><button class="quiet">Put back in reviews</button></form>{{end}}
+<form method="post" action="/library/{{$i.ID}}/delete" data-confirm="Delete this entry?"><button class="danger">Delete entry</button></form></div>
+{{else}}
+<h2>Paste a list</h2>
+<form method="post" action="/library/bulk" class="card">
+<p class="hint">One entry per line: text | meaning | example. Rows copied from a spreadsheet also work.</p>
+<label>Entries<textarea name="lines" rows="6" placeholder="tackle | make a determined effort to deal with | Governments must tackle obesity.">{{.Data.Bulk}}</textarea></label>
+<div class="grid"><label>Type<select name="kind">{{range kinds}}<option value="{{.Value}}"{{if eq .Value $i.Kind}} selected{{end}}>{{.Label}}</option>{{end}}</select></label><label>Topic<input name="topic" value="{{$i.Topic}}" list="topics"></label></div>
+<button class="button">Add all</button>
+</form>{{end}}
+{{end}}

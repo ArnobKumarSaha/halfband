@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="head"><h1>Library</h1><a class="button" href="/library/new{{if .Data.Kind}}?kind={{.Data.Kind}}{{end}}">Add an entry</a></div>
+<form class="search" action="/library">
+<label class="sr" for="q">Search the library</label><input id="q" type="search" name="q" value="{{.Data.Query}}" placeholder="Search words, meanings, notes">
+<label class="sr" for="kind">Type</label><select id="kind" name="kind"><option value="">All types</option>{{range kinds}}<option value="{{.Value}}"{{if eq .Value $.Data.Kind}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+{{if .Data.Topics}}<label class="sr" for="topic">Topic</label><select id="topic" name="topic"><option value="">All topics</option>{{range .Data.Topics}}<option{{if eq . $.Data.Topic}} selected{{end}}>{{.}}</option>{{end}}</select>{{end}}
+<button class="quiet">Search</button></form>
+{{if .Data.Rows}}
+<ul class="plain entries">{{range .Data.Rows}}<li><div class="entry">
+<p class="term"><a href="/library/{{.ID}}">{{.Text}}</a> <small>{{kindName .Kind}}{{if .Topic}} · {{.Topic}}{{end}}</small></p>
+{{if .Meaning}}<p>{{.Meaning}}</p>{{end}}{{if .Example}}<p class="example">{{.Example}}</p>{{end}}
+{{if .Synonyms}}<p class="hint">Similar: {{.Synonyms}}</p>{{end}}{{if .Collocations}}<p class="hint">Goes with: {{.Collocations}}</p>{{end}}{{if .Note}}<div class="hint">{{markdown .Note}}</div>{{end}}
+</div></li>{{end}}</ul>
+{{template "pager" .Data.Pager}}
+{{else}}<p class="empty">{{if or .Data.Query .Data.Kind .Data.Topic}}Nothing matches this search.{{else}}Add a word, a phrase or a sentence structure. Only the text is required.{{end}}</p>{{end}}
+{{end}}

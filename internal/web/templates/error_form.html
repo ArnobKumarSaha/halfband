@@ -1,0 +1,21 @@
+{{define "content"}}
+{{$m := .Data.Mistake}}
+<h1>{{.Title}}</h1>
+<form method="post" action="/errors/save" class="card">
+<input type="hidden" name="id" value="{{$m.ID}}"><input type="hidden" name="attempt_id" value="{{$m.AttemptID}}">
+<fieldset class="choice"><legend>Module</legend>{{range modules}}<label><input type="radio" name="module" value="{{.}}"{{if eq . $m.Module}} checked{{end}} required>{{.Title}}</label>{{end}}</fieldset>
+<label>What you wrote or chose<textarea name="mine" rows="2" required placeholder="less visitors">{{$m.Mine}}</textarea></label>
+<label>Correction<textarea name="correct" rows="2" required placeholder="fewer visitors">{{$m.Correct}}</textarea></label>
+<div class="grid">
+<label>Type<input name="type" value="{{$m.Type}}" list="types" placeholder="countability"></label>
+<datalist id="types"><option>article</option><option>preposition</option><option>tense</option><option>agreement</option><option>countability</option><option>collocation</option><option>word form</option><option>register</option><option>spelling</option>{{range qtypes}}<option>{{.}}</option>{{end}}</datalist>
+<label class="wide">Where it happened<input name="source" value="{{$m.Source}}" placeholder="Cambridge 11 · Test 4 · Q16"></label>
+</div>
+<label>Why it was wrong<textarea name="why" rows="2">{{$m.Why}}</textarea></label>
+<label>What to do next time<textarea name="lesson" rows="2">{{$m.Lesson}}</textarea></label>
+{{if .Data.Rules}}<label>Rule it breaks<select name="rule_id"><option value="">None</option>{{range .Data.Rules}}<option value="{{.ID}}"{{if eq .ID $m.RuleID}} selected{{end}}>{{.Title}}</option>{{end}}</select></label>{{end}}
+<button class="button">Save error</button>
+</form>
+{{if $m.ID}}<div class="actions">{{if .Data.Paused}}<form method="post" action="/review/resume/error/{{$m.ID}}"><button class="quiet">Put back in reviews</button></form>{{end}}
+<form method="post" action="/errors/{{$m.ID}}/delete" data-confirm="Delete this error?"><button class="danger">Delete error</button></form></div>{{end}}
+{{end}}

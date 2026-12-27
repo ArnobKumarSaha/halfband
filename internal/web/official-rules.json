@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "listening-format",
+    "kind": "official",
+    "module": "listening",
+    "title": "Listening has 4 parts, 40 questions and lasts about 30 minutes",
+    "body": "Each part has 10 questions.\n\n- Part 1: two speakers, everyday situation\n- Part 2: one main speaker, everyday situation\n- Part 3: two main speakers, education or training\n- Part 4: one speaker, academic subject",
+    "sourceUrl": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening"
+  },
+  {
+    "slug": "listening-order",
+    "kind": "official",
+    "module": "listening",
+    "title": "Listening answers come in question order, and the recording plays once",
+    "body": "The answer to question 1 is heard before the answer to question 2, and so on. If you miss one, guess and move on.",
+    "sourceUrl": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening"
+  },
+  {
+    "slug": "listening-marks",
+    "kind": "official",
+    "module": "listening",
+    "title": "Listening: 30 out of 40 is about band 7, and 35 is about band 8",
+    "body": "Each correct answer is 1 mark. Average marks: 16 for band 5, 23 for band 6, 30 for band 7, 35 for band 8. The exact marks vary slightly between tests, and no half-band figures are published.",
+    "sourceUrl": "https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail"
+  },
+  {
+    "slug": "reading-format",
+    "kind": "official",
+    "module": "reading",
+    "title": "Reading has 3 sections and 40 questions in 60 minutes",
+    "body": "The 60 minutes include transfer time. The texts have 2,150 to 2,750 words in total, and at least one contains a detailed logical argument.",
+    "sourceUrl": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-reading"
+  },
+  {
+    "slug": "reading-marks",
+    "kind": "official",
+    "module": "reading",
+    "title": "Academic Reading: 30 out of 40 is about band 7, and 35 is about band 8",
+    "body": "Each correct answer is 1 mark. Average marks: 15 for band 5, 23 for band 6, 30 for band 7, 35 for band 8. General Training needs more correct answers for the same band.",
+    "sourceUrl": "https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail"
+  },
+  {
+    "slug": "writing-length",
+    "kind": "official",
+    "module": "writing",
+    "title": "Write at least 150 words for Task 1 and 250 for Task 2",
+    "body": "Allow about 20 minutes for Task 1 and 40 for Task 2. Both tasks are required, in full sentences. Notes and bullet points are not allowed.",
+    "sourceUrl": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing"
+  },
+  {
+    "slug": "writing-weight",
+    "kind": "official",
+    "module": "writing",
+    "title": "Task 2 counts twice as much as Task 1",
+    "body": "Example: Task 1 at 6.0 and Task 2 at 7.0 average to 6.67, because (6 + 7 + 7) ÷ 3 = 6.67.",
+    "sourceUrl": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing"
+  },
+  {
+    "slug": "writing-criteria",
+    "kind": "official",
+    "module": "writing",
+    "title": "Writing is marked on four equally weighted criteria",
+    "body": "- Task achievement (Task 1) or task response (Task 2)\n- Coherence and cohesion\n- Lexical resource\n- Grammatical range and accuracy",
+    "sourceUrl": "https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail"
+  },
+  {
+    "slug": "writing-task1-data",
+    "kind": "official",
+    "module": "writing",
+    "title": "Everything you need for Task 1 is in the visual",
+    "body": "The graph, chart, table or diagram contains all the required information, so describe what it shows. Evidence from your own experience belongs in Task 2.",
+    "sourceUrl": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing"
+  },
+  {
+    "slug": "speaking-format",
+    "kind": "official",
+    "module": "speaking",
+    "title": "Speaking is a recorded interview of 11 to 14 minutes in 3 parts",
+    "body": "You speak face to face with an examiner.",
+    "sourceUrl": "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking"
+  },
+  {
+    "slug": "speaking-criteria",
+    "kind": "official",
+    "module": "speaking",
+    "title": "Speaking is marked on four equally weighted criteria",
+    "body": "- Fluency and coherence\n- Lexical resource\n- Grammatical range and accuracy\n- Pronunciation",
+    "sourceUrl": "https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail"
+  },
+  {
+    "slug": "overall-rounding",
+    "kind": "official",
+    "module": "",
+    "title": "The overall band is the average of the four sections, rounded to a half band",
+    "body": "An average ending in .25 goes up to the next half band, and .75 goes up to the next whole band.\n\nExample: 6.5 + 6.5 + 5.0 + 7.0 = 25, and 25 ÷ 4 = 6.25, so the overall band is 6.5.",
+    "sourceUrl": "https://ielts.idp.com/results/how-ielts-is-marked/band-score-calculator"
+  }
+]

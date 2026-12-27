@@ -1,0 +1,13 @@
+{{define "content"}}
+<section class="narrow">
+<h1>Reset your password</h1>
+<form method="post" action="/recover">
+<label>Username<input name="username" value="{{.Data.Username}}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Recovery code<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+<p class="hint">The code you saved when you created the account.</p>
+<label>New password<input type="password" name="password" autocomplete="new-password" minlength="6" required></label>
+<button class="button">Reset password</button>
+</form>
+
+</section>
+{{end}}

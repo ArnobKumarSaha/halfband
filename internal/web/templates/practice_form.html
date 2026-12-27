@@ -1,0 +1,45 @@
+{{define "content"}}
+{{$a := .Data.Attempt}}
+<h1>{{if $a.ID}}{{$a.Label}}{{else}}Log practice{{end}}</h1>
+{{if $a.ID}}
+<p class="summary">{{if $a.Total}}<b>{{$a.Correct}}/{{$a.Total}}</b> {{end}}{{if $a.BandValue}}Band {{band $a.BandValue}}{{else if $a.Estimate}}Band {{$a.Estimate}} (estimated){{else}}A single part has no official band.{{end}}</p>
+<section class="linked">
+<h2>Learn from this one</h2>
+{{if .Data.Mistakes}}<ul class="plain">{{range .Data.Mistakes}}<li><a class="row" href="/errors/{{.ID}}">{{template "correction" .}}<span class="hint">{{.Source}}</span></a></li>{{end}}</ul>{{end}}
+<p class="actions">{{range $a.Wrong}}<a class="quiet button" href="/errors/new?attempt={{$a.ID}}&question={{.Question}}">Explain Q{{.Question}}</a>{{end}}<a class="quiet button" href="/errors/new?attempt={{$a.ID}}">Add an error</a></p>
+</section>
+{{end}}
+<form method="post" action="/practice/save" class="card" data-module-form>
+<input type="hidden" name="id" value="{{$a.ID}}">
+<fieldset class="choice"><legend>Module</legend>{{range modules}}<label><input type="radio" name="module" value="{{.}}"{{if eq . $a.Module}} checked{{end}} required>{{.Title}}</label>{{end}}</fieldset>
+<div class="grid">
+<label class="wide">Book or source<input name="source" value="{{$a.Source}}" placeholder="Cambridge 12" required></label>
+<label>Test<input name="test" value="{{$a.Test}}" placeholder="5"></label>
+<label>Part<input name="part" value="{{$a.Part}}" placeholder="Part 2" list="parts"></label>
+<datalist id="parts"><option>Full test</option><option>Part 1</option><option>Part 2</option><option>Part 3</option><option>Part 4</option><option>Passage 1</option><option>Passage 2</option><option>Passage 3</option><option>Task 1</option><option>Task 2</option></datalist>
+<label>Date<input type="date" name="taken_on" value="{{$a.TakenOn}}" required></label>
+<label>Minutes<input name="minutes" inputmode="numeric" value="{{num $a.Minutes}}"></label>
+</div>
+<div data-for="listening reading">
+<div class="grid">
+<label>Correct<input name="correct" inputmode="numeric" value="{{if $a.Total}}{{$a.Correct}}{{end}}" placeholder="8"></label>
+<label>Out of<input name="total" inputmode="numeric" value="{{num $a.Total}}" placeholder="10"></label>
+</div>
+<fieldset><legend>Wrong questions</legend>
+<div data-rows>
+{{range $a.Wrong}}{{template "wrong" .}}{{end}}
+{{template "wrong" noAnswer}}
+</div>
+<button class="quiet" type="button" data-add-row>Add a question</button>
+</fieldset>
+</div>
+<div data-for="writing" class="grid">{{template "criteria" (criteria "writing" $a)}}</div>
+<div data-for="speaking" class="grid">{{template "criteria" (criteria "speaking" $a)}}</div>
+<div class="grid"><label>Band, if you have one<input name="band" inputmode="decimal" value="{{band $a.Band}}" placeholder="7.5"></label></div>
+<label>Notes<textarea name="notes" rows="3">{{$a.Notes}}</textarea></label>
+<button class="button">Save practice</button>
+</form>
+{{if $a.ID}}<form method="post" action="/practice/{{$a.ID}}/delete" data-confirm="Delete this practice entry? Its errors stay in your log."><button class="danger">Delete entry</button></form>{{end}}
+{{end}}
+{{define "wrong"}}<div class="wrong"><label>Question<input name="wrong_no" inputmode="numeric" value="{{num .Question}}"></label><label>Type<select name="wrong_type">{{$t := .Type}}{{range qtypes}}<option{{if eq . $t}} selected{{end}}>{{.}}</option>{{end}}</select></label></div>{{end}}
+{{define "criteria"}}{{range .}}<label>{{.Label}}<input name="{{.Name}}" inputmode="decimal" value="{{band .Value}}" placeholder="6.5"></label>{{end}}{{end}}

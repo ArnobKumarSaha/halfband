@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{if eq .Title "Halfband"}}Halfband: IELTS prep in one place{{else}}{{.Title}} · Halfband{{end}}</title>
+<meta name="description" content="Free practice log, error log, vocabulary and rules for people preparing for IELTS.">
+<meta name="theme-color" content="#f3f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10181f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body{{if .User}} class="signed-in"{{end}}>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22V10M10 22v-7M16 22V10M22 22v-7M28 22V10"/></svg>Halfband</a>
+{{if .User}}
+<nav class="main" aria-label="Main">
+<a href="/"{{if eq .Nav "home"}} aria-current="page"{{end}}>Today</a>
+<a href="/review"{{if eq .Nav "review"}} aria-current="page"{{end}}>Review</a>
+<a href="/practice"{{if eq .Nav "practice"}} aria-current="page"{{end}}>Practice</a>
+<a href="/errors"{{if eq .Nav "errors"}} aria-current="page"{{end}}>Errors</a>
+<a href="/library"{{if eq .Nav "library"}} aria-current="page"{{end}}>Library</a>
+</nav>
+<details class="menu"><summary>Add</summary><div>
+<a href="/practice/new">Practice score</a><a href="/errors/new">Error</a><a href="/library/new">Word or phrase</a><a href="/rules/new">Rule</a>
+</div></details>
+<details class="menu"><summary>More</summary><div>
+<a href="/rules">Rules</a><a href="/marking">Essay marking</a><a href="/settings">Settings</a><a href="/about">About</a>
+<form method="post" action="/logout"><button class="link">Log out</button></form>
+</div></details>
+{{else}}
+<nav class="guest" aria-label="Account"><a href="/about">About</a><a href="/login">Log in</a></nav>
+{{end}}
+</header>
+<main id="main">
+{{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
+{{if .Error}}<p class="problem" role="alert">{{.Error}}</p>{{end}}
+{{template "content" .}}
+</main>
+<footer>Not affiliated with, or approved by, the IELTS Partners. IELTS is their registered trade mark.</footer>
+</body>
+</html>
+{{define "pager"}}{{if or .Prev .Next}}<nav class="pager" aria-label="Pages">{{if .Prev}}<a href="{{.Prev}}">Previous</a>{{end}}{{if .Next}}<a href="{{.Next}}">Next</a>{{end}}</nav>{{end}}{{end}}
+{{define "correction"}}<div class="fix"><p class="mine"><span class="sr">You wrote: </span>{{.Mine}}</p><p class="correct"><span class="sr">Correct: </span>{{.Correct}}</p></div>{{end}}
