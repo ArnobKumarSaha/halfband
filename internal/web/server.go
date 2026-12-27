@@ -28,7 +28,7 @@ var files embed.FS
 const (
 	maxBody    = 2 << 20
 	maxField   = 20_000
-	pageSize   = 50
+	pageSize   = 15
 	dateLayout = "2006-01-02"
 )
 
@@ -84,12 +84,13 @@ type criterion struct {
 }
 
 var funcs = template.FuncMap{
-	"markdown": markdown.Render,
-	"icon":     icon,
-	"asset":    asset,
-	"modules":  func() []scoring.Module { return scoring.Modules },
-	"qtypes":   func() []string { return questionTypes },
-	"kinds":    func() []kindName { return itemKinds },
+	"chartHeight": func() float64 { return chartHeight },
+	"markdown":    markdown.Render,
+	"icon":        icon,
+	"asset":       asset,
+	"modules":     func() []scoring.Module { return scoring.Modules },
+	"qtypes":      func() []string { return questionTypes },
+	"kinds":       func() []kindName { return itemKinds },
 	"kindName": func(k string) string {
 		for _, n := range itemKinds {
 			if n.Value == k {
@@ -450,6 +451,7 @@ func (f *formReader) message() string { return strings.Join(f.errs, " ") }
 
 type pager struct {
 	Prev, Next string
+	Page       int
 }
 
 func offset(r *http.Request) int {
@@ -463,6 +465,7 @@ func offset(r *http.Request) int {
 func paginate[T any](r *http.Request, rows []T) ([]T, pager) {
 	var p pager
 	from := offset(r)
+	p.Page = from/pageSize + 1
 	link := func(n int) string {
 		q := r.URL.Query()
 		q.Del("ok")

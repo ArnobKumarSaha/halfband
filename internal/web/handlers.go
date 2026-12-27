@@ -80,7 +80,7 @@ func (s *Server) reviewProgress(r *http.Request, u store.User, q store.QueueCoun
 }
 
 func (s *Server) dashboard(w http.ResponseWriter, r *http.Request, u store.User) {
-	const chartPoints, weakDays, listSize = 12, 60, 5
+	const chartPoints, weakDays, listSize = 12, 60, 4
 	ctx := r.Context()
 	var d dashboardData
 	var err error
@@ -471,6 +471,15 @@ type ruleForm struct {
 	Paused   bool
 }
 
+type ruleGroup struct {
+	Title    string
+	Rules    []store.Rule
+	Official []officialRule
+	Open     bool
+}
+
+func (g ruleGroup) Count() int { return len(g.Rules) + len(g.Official) }
+
 func (s *Server) ruleList(w http.ResponseWriter, r *http.Request, u store.User) {
 	m := moduleFilter(r)
 	rules, err := s.store.Rules(r.Context(), u.ID, m)
@@ -478,14 +487,34 @@ func (s *Server) ruleList(w http.ResponseWriter, r *http.Request, u store.User) 
 		s.fail(w, r, err)
 		return
 	}
-	var official []officialRule
-	for _, o := range s.official {
-		saved := slices.ContainsFunc(rules, func(x store.Rule) bool { return x.Title == o.Title && x.Module == o.Module })
-		if (m == "" || o.Module == m) && !saved {
-			official = append(official, o)
+	const openAll = 12
+	total := len(rules)
+	var groups []ruleGroup
+	for _, module := range append([]scoring.Module{""}, scoring.Modules...) {
+		g := ruleGroup{Title: "General"}
+		if module != "" {
+			g.Title = module.Title()
+		}
+		for _, rule := range rules {
+			if rule.Module == module {
+				g.Rules = append(g.Rules, rule)
+			}
+		}
+		for _, o := range s.official {
+			saved := slices.ContainsFunc(rules, func(x store.Rule) bool { return x.Title == o.Title && x.Module == o.Module })
+			if o.Module == module && (m == "" || m == module) && !saved {
+				g.Official = append(g.Official, o)
+			}
+		}
+		if g.Count() > 0 {
+			total += len(g.Official)
+			groups = append(groups, g)
 		}
 	}
-	s.render(w, r, http.StatusOK, "rules", page{Title: "Rules", Nav: "rules", Data: map[string]any{"Rules": rules, "Official": official, "Module": m}})
+	for i := range groups {
+		groups[i].Open = m != "" || total <= openAll
+	}
+	s.render(w, r, http.StatusOK, "rules", page{Title: "Rules", Nav: "rules", Data: map[string]any{"Own": len(rules) > 0, "Groups": groups, "Module": m}})
 }
 
 func (s *Server) showRuleForm(w http.ResponseWriter, r *http.Request, u store.User, status int, rule store.Rule, problem string) {

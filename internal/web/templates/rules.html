@@ -1,11 +1,11 @@
 {{define "content"}}
 <div class="head"><h1>Rules</h1><a class="button" href="/rules/new{{if .Data.Module}}?module={{.Data.Module}}{{end}}">{{icon "plus"}}Write a rule</a></div>
 <nav class="filters" aria-label="Filter by module"><a href="/rules"{{if eq .Data.Module ""}} aria-current="true"{{end}}>All</a>{{range modules}}<a href="/rules?module={{.}}"{{if eq . $.Data.Module}} aria-current="true"{{end}}>{{icon (print .)}}{{.Title}}</a>{{end}}</nav>
-<section class="rules"><h2>Your rules</h2>
-{{if .Data.Rules}}{{range .Data.Rules}}<details><summary>{{icon "next"}}<span>{{.Title}}<small>{{if .Module}}{{.Module.Title}}{{else}}General{{end}}</small></span><span class="tag {{.Kind}}">{{if eq .Kind "mine"}}Mine{{else if eq .Kind "tip"}}Tip{{else}}Official{{end}}</span></summary>
+{{if not .Data.Own}}<p class="hint">Write a rule when you notice a pattern, for example: “If a heading is used twice, recheck the earlier match.”</p>{{end}}
+{{range .Data.Groups}}<details class="group"{{if .Open}} open{{end}}><summary>{{icon "next"}}<h2>{{.Title}}</h2><small>{{plural .Count "rule" "rules"}}</small></summary>
+<div class="rules">{{range .Rules}}<details><summary>{{icon "next"}}<span>{{.Title}}</span><span class="tag {{.Kind}}">{{if eq .Kind "mine"}}Mine{{else if eq .Kind "tip"}}Tip{{else}}Official{{end}}</span></summary>
 <div class="body">{{markdown .Body}}<p class="actions"><a href="/rules/{{.ID}}">Edit rule</a>{{if isURL .SourceURL}}<a href="{{.SourceURL}}" rel="noopener noreferrer nofollow">Source</a>{{end}}</p></div></details>{{end}}
-{{else}}<div class="empty">{{icon "rules"}}<h2>No rules of your own yet</h2><p>Write a rule when you notice a pattern, for example: “If a heading is used twice, recheck the earlier match.”</p></div>{{end}}</section>
-{{if .Data.Official}}<section class="rules"><h2>Official test rules</h2><p class="hint">Checked against the linked pages on 27 December 2026. Save the ones you want to review.</p>
-{{range .Data.Official}}<details><summary>{{icon "next"}}<span>{{.Title}}<small>{{if .Module}}{{.Module.Title}}{{else}}General{{end}}</small></span><span class="tag official">Official</span></summary>
-<div class="body">{{markdown .Body}}<form method="post" action="/rules/official/{{.Slug}}/save" class="actions"><button class="quiet">Save to my rules</button><a href="{{.SourceURL}}" rel="noopener noreferrer">Source</a></form></div></details>{{end}}</section>{{end}}
+{{range .Official}}<details><summary>{{icon "next"}}<span>{{.Title}}</span><span class="tag official">Official</span></summary>
+<div class="body">{{markdown .Body}}<form method="post" action="/rules/official/{{.Slug}}/save" class="actions"><button class="quiet">Save to my rules</button><a href="{{.SourceURL}}" rel="noopener noreferrer">Source</a></form></div></details>{{end}}</div></details>{{end}}
+<p class="hint checked">Official rules were checked against their linked pages on 27 December 2026. Save one to review it.</p>
 {{end}}

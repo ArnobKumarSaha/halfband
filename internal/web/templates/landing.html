@@ -11,12 +11,13 @@
 {{template "ruler" $d.Ruler}}
 </div>
 </section>
+<div class="features">
 <section class="feature">
 <div class="say"><h2>Find the question types that cost you marks</h2><p>Log a full test or a single part, and note which questions went wrong and what type they were. The types you miss most rise to the top.</p><p>Listening and Academic Reading bands are estimated for full 40-question tests only, from the averages ielts.org publishes.</p></div>
 <div class="show"><p class="hint">Example: wrong answers by type</p>{{template "weak" $d.Weak}}</div>
 </section>
 <section class="feature">
-<div class="say"><h2>Stop making the same mistake</h2><p>Write down what you wrote and what it should have been. Halfband counts each repeat and brings the error back in review.</p><p>For essays, it builds a marking request for the assistant you already use, then picks the errors out of the reply.</p></div>
+<div class="say"><h2>Stop making the same mistake</h2><p>Write down what you wrote and what it should have been. Halfband counts each repeat and brings the error back in review.</p></div>
 <div class="show"><p class="hint">Example: an error and its count</p><div class="row big">{{template "correction" $d.Mistake}}<span class="times{{if gt $d.Mistake.Repeats 2}} often{{end}}">{{$d.Mistake.Repeats}}×</span></div></div>
 </section>
 <section class="feature">
@@ -27,5 +28,6 @@
 <div class="say"><h2>Watch a module move half a band at a time</h2><p>Each module keeps its own history, with your target marked on the chart.</p></div>
 <div class="show scores"><article><p class="hint">Example: Writing bands</p>{{template "trend" $d.Trend}}</article></div>
 </section>
-{{if .Signup}}<section class="closing"><h2>Start with one score or one mistake.</h2><p>No email address, no adverts, no tracking.</p><p><a class="button" href="/signup">Create an account</a></p></section>{{end}}
+</div>
+{{if .Signup}}<section class="closing"><div><h2>Start with one score or one mistake.</h2><p>No email address, no adverts, no tracking.</p></div><p><a class="button" href="/signup">Create an account</a></p></section>{{end}}
 {{end}}

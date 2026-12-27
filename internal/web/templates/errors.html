@@ -1,14 +1,16 @@
 {{define "content"}}
 <div class="head"><h1>Error log</h1><a class="button" href="/errors/new{{if .Data.Module}}?module={{.Data.Module}}{{end}}">{{icon "plus"}}Add an error</a></div>
+<div class="tools">
 <form class="search" action="/errors"><input type="hidden" name="module" value="{{.Data.Module}}"><label class="sr" for="q">Search errors</label><span class="find">{{icon "search"}}<input id="q" type="search" name="q" value="{{.Data.Query}}" placeholder="Search errors"></span><button class="quiet">Search</button></form>
 <nav class="filters" aria-label="Filter by module"><a href="/errors"{{if eq .Data.Module ""}} aria-current="true"{{end}}>All</a>{{range modules}}<a href="/errors?module={{.}}"{{if eq . $.Data.Module}} aria-current="true"{{end}}>{{icon (print .)}}{{.Title}}</a>{{end}}</nav>
+</div>
 {{if .Data.Rows}}
 <ul class="plain slips">{{range .Data.Rows}}<li>
 <p class="times{{if gt .Repeats 2}} often{{end}}">{{.Repeats}}×<span class="sr"> made</span></p>
-<div class="entry"><a class="row" href="/errors/{{.ID}}">{{template "correction" .}}</a>
-{{if .Why}}<p>{{.Why}}</p>{{end}}{{if .Lesson}}<p class="lesson"><b>Next time:</b> {{.Lesson}}</p>{{end}}
+<a class="row" href="/errors/{{.ID}}">{{template "correction" .}}</a>
+<div class="entry">{{if .Why}}<p class="clip">{{.Why}}</p>{{end}}{{if .Lesson}}<p class="clip"><b>Next time:</b> {{.Lesson}}</p>{{end}}
 <p class="meta"><span>{{icon (print .Module)}}{{.Module.Title}}</span>{{if .Type}}<span>{{.Type}}</span>{{end}}{{if .Source}}<span>{{.Source}}</span>{{end}}</p></div>
-<form method="post" action="/errors/{{.ID}}/repeat"><button class="quiet">{{icon "again"}}I did it again</button></form>
+<form method="post" action="/errors/{{.ID}}/repeat"><button class="quiet">{{icon "again"}}<span>I did it again</span></button></form>
 </li>{{end}}</ul>
 {{template "pager" .Data.Pager}}
 {{else}}<div class="empty">{{icon "errors"}}{{if .Data.Query}}<h2>No errors match “{{.Data.Query}}”</h2><p>Search looks at what you wrote, the correction, the type and the reason.</p>{{else}}<h2>No errors here yet</h2><p>Add one yourself, or <a href="/marking">bring them in from essay feedback</a>.</p><a class="button" href="/errors/new{{if .Data.Module}}?module={{.Data.Module}}{{end}}">Add an error</a>{{end}}</div>{{end}}

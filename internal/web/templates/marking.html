@@ -6,8 +6,8 @@
 <form method="post" action="/marking/prompt" class="sheet">
 <h2>Prepare your essay</h2>
 <fieldset class="choice"><legend>Task</legend><label><input type="radio" name="task" value="1"{{if eq $d.Task "1"}} checked{{end}}>Task 1</label><label><input type="radio" name="task" value="2"{{if eq $d.Task "2"}} checked{{end}}>Task 2</label></fieldset>
-<label>Question<textarea name="prompt" rows="3" required>{{$d.Prompt}}</textarea></label>
-<label>Your essay<textarea name="essay" rows="12" required spellcheck="false" data-count="words">{{$d.Essay}}</textarea></label>
+<label>Question<textarea name="prompt" rows="2" required>{{$d.Prompt}}</textarea></label>
+<label>Your essay<textarea name="essay" rows="9" required spellcheck="false" data-count="words">{{$d.Essay}}</textarea></label>
 <p class="hint under" id="words" aria-live="off">{{if $d.Words}}{{$d.Words}} words, minimum {{$d.Minimum}}{{end}}</p>
 <p class="save"><button class="button">Create marking request</button></p>
 </form>
@@ -20,7 +20,7 @@
 <input type="hidden" name="mine_{{$n}}" value="{{$m.Mine}}"><input type="hidden" name="correct_{{$n}}" value="{{$m.Correct}}"><input type="hidden" name="type_{{$n}}" value="{{$m.Type}}"><input type="hidden" name="why_{{$n}}" value="{{$m.Why}}"></li>{{end}}</ul>
 <p class="save"><button class="button">Add to error log</button></p></form>
 {{else}}
-<form method="post" action="/marking/preview" class="sheet"><h2>Bring back the feedback</h2><label>Feedback<textarea name="feedback" rows="12" required placeholder="Paste the whole reply. The error table is picked out for you.">{{$d.Feedback}}</textarea></label><p class="save"><button class="button">Find errors</button></p></form>
+<form method="post" action="/marking/preview" class="sheet"><h2>Bring back the feedback</h2><label>Feedback<textarea name="feedback" rows="9" required placeholder="Paste the whole reply. The error table is picked out for you.">{{$d.Feedback}}</textarea></label><p class="save"><button class="button">Find errors</button></p></form>
 {{end}}
 </section>
 </div>

@@ -39,9 +39,8 @@
 </section>
 <div class="columns">
 <section>
-<h2>Question types you miss most</h2>
-{{if .Weak}}<p class="hint">Wrong answers logged in the last 60 days.</p>
-{{template "weak" .Weak}}
+<h2>Question types you miss most{{if .Weak}} <small>last 60 days</small>{{end}}</h2>
+{{if .Weak}}{{template "weak" .Weak}}
 {{else}}<p class="hint">Add wrong question numbers when you log practice, and the pattern shows here.</p>{{end}}
 </section>
 <section>

@@ -4,11 +4,17 @@
 <form method="post" action="/rules/save" class="sheet">
 <input type="hidden" name="id" value="{{$r.ID}}">
 <label class="lead">The rule in one line<input name="title" value="{{$r.Title}}" required placeholder="Recheck a heading you used twice"></label>
+<div class="split">
+<div>
 <div class="grid even"><label>Module<select name="module"><option value="">General</option>{{range modules}}<option value="{{.}}"{{if eq . $r.Module}} selected{{end}}>{{.Title}}</option>{{end}}</select></label>
 <label>Where it comes from<select name="kind"><option value="mine"{{if eq $r.Kind "mine"}} selected{{end}}>My own</option><option value="tip"{{if eq $r.Kind "tip"}} selected{{end}}>A teacher or book</option><option value="official"{{if eq $r.Kind "official"}} selected{{end}}>Official source</option></select></label></div>
-<label>Details<textarea name="body" rows="8" aria-describedby="md">{{$r.Body}}</textarea></label>
-<p class="hint under" id="md">You can use **bold**, - lists and | tables |.</p>
 <label>Link to source<input type="url" name="source_url" value="{{$r.SourceURL}}" placeholder="https://"></label>
+</div>
+<div>
+<label>Details<textarea name="body" rows="7" aria-describedby="md">{{$r.Body}}</textarea></label>
+<p class="hint under" id="md">You can use **bold**, - lists and | tables |.</p>
+</div>
+</div>
 <p class="save"><button class="button">Save rule</button></p>
 </form>
 {{if .Data.Mistakes}}<section class="linked"><h2>Errors that broke this rule</h2><ul class="plain">{{range .Data.Mistakes}}<li><a class="row" href="/errors/{{.ID}}">{{template "correction" .}}<span class="times{{if gt .Repeats 2}} often{{end}}">{{.Repeats}}×</span></a></li>{{end}}</ul></section>{{end}}

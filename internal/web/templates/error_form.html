@@ -6,18 +6,20 @@
 {{template "modulechoice" $m.Module}}
 <div class="part"><h2>The correction</h2>
 <div class="versus">
-<label class="was"><span>{{icon "errors"}}What you wrote or chose</span><textarea name="mine" rows="3" required placeholder="less visitors">{{$m.Mine}}</textarea></label>
-<label class="fixed"><span>{{icon "check"}}Correction</span><textarea name="correct" rows="3" required placeholder="fewer visitors">{{$m.Correct}}</textarea></label>
+<label class="was"><span>{{icon "errors"}}What you wrote or chose</span><textarea name="mine" rows="2" required placeholder="less visitors">{{$m.Mine}}</textarea></label>
+<label class="fixed"><span>{{icon "check"}}Correction</span><textarea name="correct" rows="2" required placeholder="fewer visitors">{{$m.Correct}}</textarea></label>
 </div></div>
 <div class="part"><h2>What to learn from it</h2>
+<div class="versus">
 <label>Why it was wrong<textarea name="why" rows="2">{{$m.Why}}</textarea></label>
 <label>What to do next time<textarea name="lesson" rows="2">{{$m.Lesson}}</textarea></label>
+</div>
 <div class="grid">
 <label>Type<input name="type" value="{{$m.Type}}" list="types" placeholder="countability"></label>
 <datalist id="types"><option>article</option><option>preposition</option><option>tense</option><option>agreement</option><option>countability</option><option>collocation</option><option>word form</option><option>register</option><option>spelling</option>{{range qtypes}}<option>{{.}}</option>{{end}}</datalist>
 <label class="wide">Where it happened<input name="source" value="{{$m.Source}}" placeholder="Cambridge 11 · Test 4 · Q16"></label>
-</div>
 {{if .Data.Rules}}<label>Rule it breaks<select name="rule_id"><option value="">None</option>{{range .Data.Rules}}<option value="{{.ID}}"{{if eq .ID $m.RuleID}} selected{{end}}>{{.Title}}</option>{{end}}</select></label>{{end}}
+</div>
 </div>
 <p class="save"><button class="button">Save error</button></p>
 </form>

@@ -1,6 +1,7 @@
 {{define "content"}}
 {{$i := .Data.Item}}
 <div class="head"><h1>{{.Title}}</h1></div>
+{{if not $i.ID}}<div class="split">{{end}}
 <form method="post" action="/library/save" class="sheet">
 <input type="hidden" name="id" value="{{$i.ID}}">
 <fieldset class="choice"><legend>Type</legend>{{range kinds}}<label><input type="radio" name="kind" value="{{.Value}}"{{if eq .Value $i.Kind}} checked{{end}} required>{{.Label}}</label>{{end}}</fieldset>
@@ -22,8 +23,9 @@
 <form method="post" action="/library/bulk" class="sheet">
 <h2>Paste a list</h2>
 <p class="hint">One entry per line: text | meaning | example. Rows copied from a spreadsheet also work.</p>
-<label>Entries<textarea name="lines" rows="6" placeholder="tackle | make a determined effort to deal with | Governments must tackle obesity.">{{.Data.Bulk}}</textarea></label>
+<label>Entries<textarea name="lines" rows="7" placeholder="tackle | make a determined effort to deal with | Governments must tackle obesity.">{{.Data.Bulk}}</textarea></label>
 <div class="grid even"><label>Type<select name="kind">{{range kinds}}<option value="{{.Value}}"{{if eq .Value $i.Kind}} selected{{end}}>{{.Label}}</option>{{end}}</select></label><label>Topic<input name="topic" value="{{$i.Topic}}" list="topics"></label></div>
 <p class="save"><button class="button">Add all</button></p>
-</form>{{end}}
+</form>
+</div>{{end}}
 {{end}}

@@ -1,6 +1,7 @@
 {{define "content"}}
 {{$u := .Data}}
 <div class="head"><h1>Settings</h1></div>
+<div class="split">
 <form method="post" action="/settings" class="sheet">
 <div class="part"><h2>Exam and reviews</h2>
 <div class="grid even"><label>Exam date<input type="date" name="exam_date" value="{{$u.ExamDate}}"></label>
@@ -16,4 +17,5 @@
 <details class="extra"><summary>{{icon "next"}}Delete my account</summary>
 <p>This removes your scores, errors, library and rules. It can't be undone.</p>
 <form method="post" action="/settings/delete" data-confirm="Delete your account and everything in it?"><label class="short">Password<input type="password" name="password" autocomplete="current-password" required></label><button class="danger">Delete my account</button></form></details></section>
+</div>
 {{end}}

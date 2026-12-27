@@ -1,7 +1,9 @@
 {{define "content"}}
 {{$a := .Data.Attempt}}
 <div class="head"><h1>{{if $a.ID}}{{$a.Label}}{{else}}Log practice{{end}}</h1></div>
-{{if and $a.ID .Data.Ruler.Rows}}
+{{$saved := and $a.ID .Data.Ruler.Rows}}
+{{if $saved}}
+<div class="split">
 <section class="result">
 <p class="summary">{{if $a.Total}}<b>{{$a.Correct}}/{{$a.Total}}</b> {{else if $a.BandValue}}<b>{{band $a.BandValue}}</b> {{end}}<span>{{if $a.BandValue}}Band {{band $a.BandValue}}{{else if $a.Estimate}}Band {{$a.Estimate}} (estimated){{else}}A single part has no official band.{{end}}</span></p>
 {{if or $a.BandValue $a.Estimate}}{{template "ruler" .Data.Ruler}}{{end}}
@@ -11,10 +13,13 @@
 {{if .Data.Mistakes}}<ul class="plain">{{range .Data.Mistakes}}<li><a class="row" href="/errors/{{.ID}}">{{template "correction" .}}<span class="hint">{{.Source}}</span></a></li>{{end}}</ul>{{end}}
 <p class="actions">{{range $a.Wrong}}<a class="quiet button" href="/errors/new?attempt={{$a.ID}}&question={{.Question}}">Explain Q{{.Question}}</a>{{end}}<a class="quiet button" href="/errors/new?attempt={{$a.ID}}">{{icon "plus"}}Add an error</a></p>
 </section>
+</div>
+<details class="extra edit"><summary>{{icon "next"}}Edit this entry</summary>
 {{end}}
 <form method="post" action="/practice/save" class="sheet" data-module-form>
 <input type="hidden" name="id" value="{{$a.ID}}">
 {{template "modulechoice" $a.Module}}
+<div class="split">
 <div class="part"><h2>What you did</h2>
 <div class="grid">
 <label class="wide">Book or source<input name="source" value="{{$a.Source}}" placeholder="Cambridge 12" required></label>
@@ -41,11 +46,12 @@
 <div data-for="writing" class="grid even">{{template "criteria" (criteria "writing" $a)}}</div>
 <div data-for="speaking" class="grid even">{{template "criteria" (criteria "speaking" $a)}}</div>
 <label class="short">Band, if you have one<input name="band" inputmode="decimal" value="{{band $a.Band}}" placeholder="7.5"></label>
-<label>Notes<textarea name="notes" rows="3">{{$a.Notes}}</textarea></label>
+<label>Notes<textarea name="notes" rows="2">{{$a.Notes}}</textarea></label>
+</div>
 </div>
 <p class="save"><button class="button">Save practice</button></p>
 </form>
-{{if $a.ID}}<form method="post" action="/practice/{{$a.ID}}/delete" data-confirm="Delete this practice entry? Its errors stay in your log."><button class="danger">Delete entry</button></form>{{end}}
+{{if $a.ID}}<form method="post" action="/practice/{{$a.ID}}/delete" data-confirm="Delete this practice entry? Its errors stay in your log."><button class="danger">Delete entry</button></form>{{end}}{{if $saved}}</details>{{end}}
 {{end}}
 {{define "wrong"}}<div class="wrong"><label>Question<input name="wrong_no" inputmode="numeric" value="{{num .Question}}"></label><label>Type<select name="wrong_type">{{$t := .Type}}{{range qtypes}}<option{{if eq . $t}} selected{{end}}>{{.}}</option>{{end}}</select></label></div>{{end}}
 {{define "criteria"}}{{range .}}<label>{{.Label}}<input name="{{.Name}}" inputmode="decimal" value="{{band .Value}}" placeholder="6.5"></label>{{end}}{{end}}

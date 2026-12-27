@@ -5,13 +5,14 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/ArnobKumarSaha/halfband/internal/scoring"
 	"github.com/ArnobKumarSaha/halfband/internal/store"
 )
 
 const (
-	chartHeight = 132.0
+	chartHeight = 92.0
 	chartPad    = 8.0
 	topBand     = 9.0
 	lowBand     = 4.0
@@ -66,7 +67,7 @@ func summarise(m scoring.Module, attempts []store.Attempt, target float64) modul
 			out.TargetLabel = fmt.Sprintf("%d/40, about band %d", marks, band)
 		}
 	} else {
-		for v := hi; v >= lo; v-- {
+		for v := hi; v >= lo; v -= 2 {
 			out.Grid = append(out.Grid, gridLine{chartY(v, lo, hi), fmt.Sprintf("%.0f", v)})
 		}
 		if target >= lo {
@@ -98,7 +99,7 @@ func summarise(m scoring.Module, attempts []store.Attempt, target float64) modul
 	if len(plotted) > 1 {
 		out.Line = strings.Join(path, " ")
 		out.Area = fmt.Sprintf("0,%.1f %s 100,%.1f", chartHeight-chartPad, out.Line, chartHeight-chartPad)
-		out.First, out.Last = formatDay(plotted[0].TakenOn), formatDay(plotted[len(plotted)-1].TakenOn)
+		out.First, out.Last = shortDay(plotted[0].TakenOn), shortDay(plotted[len(plotted)-1].TakenOn)
 	}
 
 	if len(attempts) > 0 {
@@ -119,6 +120,14 @@ func summarise(m scoring.Module, attempts []store.Attempt, target float64) modul
 	return out
 }
 
+func shortDay(s string) string {
+	t, err := time.Parse(dateLayout, s)
+	if err != nil {
+		return s
+	}
+	return t.Format("2 Jan")
+}
+
 func chartY(v, lo, hi float64) float64 {
 	v = min(max(v, lo), hi)
 	return chartHeight - chartPad - (v-lo)/(hi-lo)*(chartHeight-2*chartPad)
@@ -135,6 +144,7 @@ type bandRow struct {
 	Module    scoring.Module
 	Has       bool
 	Range     bool
+	Estimated bool
 	From, To  float64
 	Width     float64
 	Value     string
@@ -225,7 +235,7 @@ func newRuler(modules []scoring.Module, attempts map[scoring.Module][]store.Atte
 				continue
 			}
 			estimated := list[i].BandValue() == 0
-			row.Has, row.Value = true, text
+			row.Has, row.Value, row.Estimated = true, text, estimated
 			row.From, row.To, row.Range = at(from), at(to), from != to
 			row.Width = row.To - row.From
 			row.Note = targetNote(from, to, goal, estimated)
